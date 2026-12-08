@@ -1,0 +1,82 @@
+name: CI/CD Deployment
+
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Branch or tag to deploy to test"
+        required: true
+        default: "develop"
+        type: string
+
+jobs:
+  setup-env:
+    runs-on: ubuntu-latest
+    outputs:
+      target_env: ${{ steps.set-env.outputs.target_env }}
+      deploy_ref: ${{ steps.set-env.outputs.deploy_ref }}
+    steps:
+      - id: set-env
+        run: |
+          if [ "${{ github.event_name }}" = "push" ]; then
+            echo "target_env=development" >> $GITHUB_OUTPUT
+            echo "deploy_ref=develop" >> $GITHUB_OUTPUT
+          else
+            echo "target_env=production" >> $GITHUB_OUTPUT
+            echo "deploy_ref=${{ github.event.inputs.branch }}" >> $GITHUB_OUTPUT
+          fi
+
+  deploy:
+    needs: setup-env
+    runs-on: ubuntu-latest
+    # This dynamically pulls secrets from the correct environment (development or test)
+    environment: ${{ needs.setup-env.outputs.target_env }}
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.setup-env.outputs.deploy_ref }}
+
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v4
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Verify Tailscale Connectivity
+        run: |
+          tailscale status
+          tailscale ping ${{ secrets.SERVER_HOST }} || true
+          nc -zv ${{ secrets.SERVER_HOST }} 22 || true
+
+      - name: Setup SSH Agent
+        uses: webfactory/ssh-agent@v0.9.0
+        with:
+          ssh-private-key: ${{ secrets.SSH_PRIVATE_KEY }}
+          log-public-key: false
+
+      - name: Deploy via SSH
+        run: |
+          mkdir -p ~/.ssh
+          ssh-keyscan -H ${{ secrets.SERVER_HOST }} >> ~/.ssh/known_hosts
+
+          # For development push, we pass an empty string for the branch parameter so it doesn't do a hard git checkout over there, or pass the dynamic ref.
+          # Here we check if it's development to mimic your exact original logic.
+
+          IF_DEV_BLANK_BRANCH=""
+          if [ "${{ needs.setup-env.outputs.target_env }}" = "production" ]; then
+            IF_DEV_BLANK_BRANCH="${{ needs.setup-env.outputs.deploy_ref }}"
+          fi
+
+          ssh ubuntu@${{ secrets.SERVER_HOST }} "
+            cd /home/ubuntu/scripts/cicd-deployment &&
+            bash deploy.sh '${{ secrets.PROJECT_DIR }}' '$IF_DEV_BLANK_BRANCH' true '${{ secrets.PM2_NAME }}'
+          "

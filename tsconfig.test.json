@@ -1,0 +1,13 @@
+{
+  // Test-only TypeScript config. ts-jest transpiles each test file on its own, so
+  // TypeScript infers the common source dir from the test's own folder (e.g.
+  // ./__tests__/unit) and throws TS5011 because rootDir isn't set. Pinning rootDir
+  // to the project root — where both app source and __tests__ live — resolves it,
+  // and keeps this test-only concern out of the Next.js build tsconfig.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": "."
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", "__tests__/**/*.ts", "__tests__/**/*.tsx"],
+  "exclude": ["node_modules"]
+}
