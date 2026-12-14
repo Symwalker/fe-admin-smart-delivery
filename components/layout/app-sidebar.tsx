@@ -42,13 +42,20 @@ import { useConflictsList, useConflictsLive, OPEN_CONFLICT_STATUSES } from "@/ho
 import { useChatUnread } from "@/hooks/use-chat-unread";
 import { useOrderChatsLive, useOrderQueueCounts } from "@/hooks/use-order-chats";
 import { useCurrentActor } from "@/hooks/use-current-actor";
+import { useAnnouncementFeed } from "@/hooks/use-announcements";
 import { hasScreenAccess } from "@/lib/auth/portal-roles";
 import type { LucideIcon } from "lucide-react";
 
 // ─── Nav item shape ────────────────────────────────────────────────────────────
 
 type BadgeKey =
-  "unassigned" | "topup" | "withdrawal" | "chatUnread" | "conflictsOpen" | "orderChatsUnread";
+  | "unassigned"
+  | "topup"
+  | "withdrawal"
+  | "chatUnread"
+  | "conflictsOpen"
+  | "orderChatsUnread"
+  | "announcementsUnread";
 
 type NavItem = {
   labelKey: string;
@@ -181,6 +188,14 @@ const VENDOR_NAV: NavItem[] = [
   // balanceAtRequest), so the link would only lead them to an error page.
   { labelKey: "topups", href: "/vendor/topups", Icon: ArrowUpToLine, ownerOnly: true },
   { labelKey: "team", href: "/vendor/team", Icon: Users, ownerOnly: true },
+  // Owner-only, mirroring the vendor app's drawer (broadcasts are for the business owner).
+  {
+    labelKey: "announcements",
+    href: "/vendor/announcements",
+    Icon: Megaphone,
+    ownerOnly: true,
+    countKey: "announcementsUnread",
+  },
   { labelKey: "support", href: "/support", Icon: LifeBuoy },
 ];
 
@@ -253,6 +268,11 @@ export function AppSidebar({ locale }: AppSidebarProps) {
   useOrderChatsLive({ enabled: hasOrderChatsAccess });
   const orderChatsUnread = hasOrderChatsAccess ? (orderQueueCounts?.unreadMessages ?? 0) : 0;
 
+  // Vendor owner's unread announcements — same query as the page, live via socket.
+  const hasAnnouncementsAccess = isVendor && !isSubUser;
+  const { data: announcementFeed } = useAnnouncementFeed({ enabled: hasAnnouncementsAccess });
+  const announcementsUnread = hasAnnouncementsAccess ? (announcementFeed?.unread ?? 0) : 0;
+
   function getBadgeCount(countKey?: BadgeKey): number | null {
     if (countKey === "conflictsOpen") return conflictsOpenCount > 0 ? conflictsOpenCount : null;
     if (!isOperator) return null;
@@ -261,6 +281,8 @@ export function AppSidebar({ locale }: AppSidebarProps) {
     if (countKey === "withdrawal") return withdrawalCount > 0 ? withdrawalCount : null;
     if (countKey === "chatUnread") return chatUnreadTotal > 0 ? chatUnreadTotal : null;
     if (countKey === "orderChatsUnread") return orderChatsUnread > 0 ? orderChatsUnread : null;
+    if (countKey === "announcementsUnread")
+      return announcementsUnread > 0 ? announcementsUnread : null;
     return null;
   }
 

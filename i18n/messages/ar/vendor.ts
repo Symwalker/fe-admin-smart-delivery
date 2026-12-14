@@ -13,6 +13,7 @@ const vendor = {
     wallet: "المحفظة",
     withdrawals: "السحوبات",
     topups: "إضافة رصيد",
+    announcements: "الإعلانات",
     team: "الفريق",
     shifts: "الورديات",
     analytics: "التحليلات",
@@ -477,8 +478,7 @@ const vendor = {
       fee_invoice_accrued: "تم إصدار فاتورة رسوم التوصيل",
       fee_recovered_on_add: "تم استرداد رسوم التوصيل",
       settlement_fee_from_branch_payable: "دُفعت رسوم التوصيل للسائق من هذا الفرع",
-      settlement_vendor_direct_fee:
-        "دُفعت رسوم التوصيل للسائق نقدًا — تمت التسوية دون تغيير الرصيد",
+      settlement_vendor_direct_fee: "دُفعت رسوم التوصيل للسائق نقدًا — تمت التسوية دون تغيير الرصيد",
       wallet_withdrawal: "تم صرف السحب",
       wallet_withdrawal_reserved: "طلب سحب — تم حجز المبلغ",
       wallet_withdrawal_released: "أُغلق طلب السحب — أُعيد المبلغ",
@@ -826,6 +826,20 @@ const vendor = {
       salesDelta: "تغيّر المبيعات",
       ordersDelta: "تغيّر الطلبات",
       noData: "لا يوجد سجل كافٍ للمقارنة.",
+    },
+  },
+  announcements: {
+    title: "الإعلانات",
+    description: "إشعارات أرسلها فريق FoodGo إلى البائعين.",
+    unreadCount: "{count} غير مقروء",
+    empty: "لا توجد إعلانات بعد.",
+    error: "تعذّر تحميل الإعلانات.",
+    new: "جديد",
+    markRead: "تحديد كمقروء",
+    category: {
+      promo: "عرض ترويجي",
+      news: "أخبار",
+      system: "النظام",
     },
   },
 } as const;

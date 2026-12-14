@@ -13,6 +13,7 @@ const vendor = {
     wallet: "والیٹ",
     withdrawals: "رقم نکالنا",
     topups: "رقم جمع کروائیں",
+    announcements: "اعلانات",
     team: "ٹیم",
     shifts: "شفٹس",
     analytics: "تجزیات",
@@ -861,6 +862,20 @@ const vendor = {
       salesDelta: "فروخت میں تبدیلی",
       ordersDelta: "آرڈرز میں تبدیلی",
       noData: "موازنے کے لیے کافی تاریخ نہیں۔",
+    },
+  },
+  announcements: {
+    title: "اعلانات",
+    description: "فوڈگو ٹیم کی طرف سے وینڈرز کو بھیجی گئی اطلاعات۔",
+    unreadCount: "{count} غیر پڑھے",
+    empty: "ابھی کوئی اعلان نہیں۔",
+    error: "اعلانات لوڈ نہیں ہو سکے۔",
+    new: "نیا",
+    markRead: "پڑھا ہوا نشان لگائیں",
+    category: {
+      promo: "پروموشن",
+      news: "خبریں",
+      system: "سسٹم",
     },
   },
 } as const;

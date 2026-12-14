@@ -32,6 +32,8 @@ const OWNER_ONLY_SUFFIXES = [
   // carry the owner's balance — the server 403s a sub-user on both the write
   // and the read, so routing them here would only show a dead screen.
   "/vendor/topups",
+  // Owner-only in the sidebar and the vendor app's drawer.
+  "/vendor/announcements",
   "/dashboard",
 ];
 

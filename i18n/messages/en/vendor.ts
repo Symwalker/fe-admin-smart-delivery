@@ -11,6 +11,7 @@ const vendor = {
     wallet: "Wallet",
     withdrawals: "Withdrawals",
     topups: "Top-ups",
+    announcements: "Announcements",
     team: "Team",
     shifts: "Shifts",
     analytics: "Analytics",
@@ -870,6 +871,20 @@ const vendor = {
       salesDelta: "Sales change",
       ordersDelta: "Orders change",
       noData: "Not enough history to compare.",
+    },
+  },
+  announcements: {
+    title: "Announcements",
+    description: "Notices sent to vendors by the FoodGo team.",
+    unreadCount: "{count} unread",
+    empty: "No announcements yet.",
+    error: "Failed to load announcements.",
+    new: "New",
+    markRead: "Mark as read",
+    category: {
+      promo: "Promo",
+      news: "News",
+      system: "System",
     },
   },
 } as const;

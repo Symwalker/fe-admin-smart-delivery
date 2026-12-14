@@ -8,13 +8,18 @@
 //   POST /api/v1/announcement (admin)
 //        body { title, body, imageUrl?, category, audience, targetUserIds? }
 //        → { success, data: <announcement> }
+//   GET  /api/v1/announcement/feed?page&limit (any actor — the caller's own feed)
+//        → { success, count, items: [<feed item>], unread }
+//   POST /api/v1/announcement/:id/read (any actor, idempotent)
 
 "use client";
 
+import { useEffect } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useTranslations } from "next-intl";
 import { toast } from "sonner";
 import { axiosInstance } from "@/lib/axios/axios-instance";
+import { getSocketIO } from "@/socket/socket.io";
 import type {
   AnnouncementAudience,
   AnnouncementCategory,
@@ -137,6 +142,72 @@ export function useCreateAnnouncement() {
         (error as { response?: { data?: { message?: string } } })?.response?.data?.message ??
         (error instanceof Error ? error.message : undefined);
       toast.error(t("toast.error"), { description: message });
+    },
+  });
+}
+
+// ─── My feed (vendor portal) ───────────────────────────────────────────────────
+
+export type AnnouncementFeedItem = {
+  id: string;
+  title: string;
+  body: string;
+  imageUrl: string | null;
+  category: AnnouncementCategory;
+  createdAt: string;
+  read: boolean;
+};
+
+type AnnouncementFeedResponse = {
+  success: boolean;
+  count: number;
+  items: AnnouncementFeedItem[];
+  unread: number;
+};
+
+export const ANNOUNCEMENT_FEED_KEY = "announcement-feed" as const;
+
+/**
+ * The caller's announcement feed + unread count. One query serves both the
+ * page and the sidebar badge; a socket `announcement:new` refetches it live.
+ */
+export function useAnnouncementFeed(options: { enabled?: boolean } = {}) {
+  const { enabled = true } = options;
+  const queryClient = useQueryClient();
+
+  useEffect(() => {
+    if (!enabled) return;
+    const socket = getSocketIO();
+    if (!socket.connected) socket.connect();
+    const refresh = () => void queryClient.invalidateQueries({ queryKey: [ANNOUNCEMENT_FEED_KEY] });
+    socket.on("announcement:new", refresh);
+    return () => {
+      socket.off("announcement:new", refresh);
+    };
+  }, [enabled, queryClient]);
+
+  return useQuery<AnnouncementFeedResponse>({
+    queryKey: [ANNOUNCEMENT_FEED_KEY],
+    enabled,
+    queryFn: async () => {
+      // shortcut: first 100 only (the backend max), add paging if a tenant posts more.
+      const r = await axiosInstance.get<AnnouncementFeedResponse>("/api/v1/announcement/feed", {
+        params: { limit: 100 },
+      });
+      return r.data;
+    },
+  });
+}
+
+/** Marks one announcement read for the caller, then refreshes the feed + badge. */
+export function useMarkAnnouncementRead() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      await axiosInstance.post(`/api/v1/announcement/${id}/read`);
+    },
+    onSuccess: () => {
+      void queryClient.invalidateQueries({ queryKey: [ANNOUNCEMENT_FEED_KEY] });
     },
   });
 }

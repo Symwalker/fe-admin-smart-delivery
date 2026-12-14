@@ -2983,7 +2983,13 @@ export function usePublicTracking(token: string) {
   return useQuery({
     queryKey: ["public-tracking", token],
     queryFn: async () => {
-      const res = await fetch(`/api/v1/tracking/${token}`, {
+      // Absolute API URL: the portal and the API are on different hosts (e.g. Vercel +
+      // the API server), and Next has no /api rewrite. Blank env keeps the old same-origin call.
+      const url = new URL(
+        `/api/v1/tracking/${encodeURIComponent(token)}`,
+        process.env.NEXT_PUBLIC_API_BASE_URL || window.location.origin
+      );
+      const res = await fetch(url, {
         headers: { subdomain: "foodgo" },
       });
       if (!res.ok) {
