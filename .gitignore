@@ -1,6 +1,6 @@
 # dependencies
 /node_modules
-package-lock.json
+# package-lock.json IS committed: Appwrite's build runs `npm ci`, which needs it.
 
 # next.js
 /.next/
